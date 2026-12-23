@@ -368,8 +368,44 @@
     }
     .success-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    /* History */
-    .history-toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+    /* History & Live Status */
+    .live-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1.5px solid var(--success);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: livePulse 1.6s ease-in-out infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .history-toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
     .history-search { flex: 1; padding: 10px 12px !important; }
     .icon-btn {
       width: 44px; height: 44px; flex-shrink: 0; border-radius: 13px;
@@ -377,6 +413,7 @@
       color: var(--ink); display: flex; align-items: center; justify-content: center;
       cursor: pointer; box-shadow: var(--shadow-sm);
     }
+    .icon-btn.spinning svg { animation: spin 0.7s linear infinite; }
     .history-list {
       display: flex; flex-direction: column; gap: 8px;
       max-height: 380px; overflow-y: auto; padding-right: 4px; padding-bottom: 4px;
@@ -386,9 +423,7 @@
       border-radius: 14px; background: #fff; border: 1.5px solid var(--ink);
       transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
     }
-    .history-item.clickable {
-      cursor: pointer;
-    }
+    .history-item.clickable { cursor: pointer; }
     .history-item.clickable:hover {
       background: var(--lilac);
       transform: translate(-1px, -1px);
@@ -663,9 +698,13 @@
       </div>
 
       <div id="historyTab" class="tab-panel">
+        <div class="live-bar">
+          <span class="live-pill"><span class="live-dot"></span>Live</span>
+          <span id="lastSyncText">Menghubungkan...</span>
+        </div>
         <div class="history-toolbar">
           <input type="text" id="historySearch" class="history-search" placeholder="Cari nama peserta...">
-          <button type="button" class="icon-btn" id="refreshHistoryBtn" title="Muat ulang">
+          <button type="button" class="icon-btn" id="refreshHistoryBtn" title="Muat ulang sekarang">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
               <polyline points="21 3 21 9 15 9"/>
@@ -700,6 +739,7 @@
 
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbzW3dheBVSsrgSOxS0_YOi12qjDGHrnCvfSoWN6bDMiNGng3UHbnoKVW4hfDIB5EhMW/exec";
+    const LIVE_POLL_INTERVAL_MS = 10000; // Cek otomatis setiap 10 detik
 
     const MONTH_NUMBERS = {
       'Januari': '01', 'Februari': '02', 'Maret': '03', 'April': '04',
@@ -742,6 +782,7 @@
     const historyList = document.getElementById('historyList');
     const historySearch = document.getElementById('historySearch');
     const refreshHistoryBtn = document.getElementById('refreshHistoryBtn');
+    const lastSyncText = document.getElementById('lastSyncText');
 
     // Elemen Popup Modal
     const photoModal = document.getElementById('photoModal');
@@ -754,6 +795,9 @@
     let selectedFile = null;
     let loadedImageObj = null;
     let allHistoryItems = [];
+    let lastHistorySignature = '';
+    let isFetchingHistory = false;
+    let liveTimer = null;
 
     let cropRatio = '4/5';
     let baseScale = 1;
@@ -843,11 +887,9 @@
     function extractParticipantName(fileName) {
       const clean = fileName.replace(/\.[^/.]+$/, '');
       const parts = clean.split(' - ');
-      // Format baru: "01 Januari - 05 - Budi Santoso"
       if (parts.length >= 3) {
         return parts.slice(2).join(' - ').trim().toLowerCase();
       }
-      // Fallback format lama: "Budi Santoso - 05 Januari"
       return parts[0].trim().toLowerCase();
     }
 
@@ -891,6 +933,9 @@
       document.querySelectorAll('.tab-panel').forEach(panel => {
         panel.classList.toggle('active', panel.id === tabId);
       });
+      if (tabId === 'historyTab') {
+        loadHistory({ silent: true });
+      }
     }
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -1112,30 +1157,86 @@
       });
     }
 
+    function formatSyncTime() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      return `Update ${hh}:${mm}:${ss}`;
+    }
+
     function applyHistoryData(res) {
       if (res && res.success) {
+        const items = res.items || [];
+        const newSignature = items.map(i => `${i.id || ''}|${i.name}|${i.dateStr}`).join(';;');
         historyCount.textContent = res.total;
-        allHistoryItems = res.items || [];
-        renderHistory(historySearch.value);
-        checkDuplicateName();
+        lastSyncText.textContent = formatSyncTime();
+
+        // Render ulang hanya jika isi daftar benar-benar berubah (tidak kedip / tidak ganggu scroll)
+        if (newSignature !== lastHistorySignature || allHistoryItems.length === 0) {
+          lastHistorySignature = newSignature;
+          allHistoryItems = items;
+          renderHistory(historySearch.value);
+          checkDuplicateName();
+        }
       } else {
-        historyList.innerHTML = '<div class="empty-state">Gagal memuat riwayat.</div>';
+        if (allHistoryItems.length === 0) {
+          historyList.innerHTML = '<div class="empty-state">Gagal memuat riwayat.</div>';
+        }
+        lastSyncText.textContent = 'Gagal sinkronisasi';
       }
     }
 
-    async function loadHistory() {
-      historyList.innerHTML = '<div class="empty-state">Memuat riwayat upload...</div>';
+    async function loadHistory({ silent = false } = {}) {
+      if (isFetchingHistory) return;
+      isFetchingHistory = true;
+
+      if (!silent) {
+        historyList.innerHTML = '<div class="empty-state">Memuat riwayat upload...</div>';
+        refreshHistoryBtn.classList.add('spinning');
+      }
+
       try {
-        const response = await fetch(GAS_URL);
+        // Tambahkan timestamp agar browser tidak memakai cache lama
+        const response = await fetch(`${GAS_URL}?t=${Date.now()}`, { cache: 'no-store' });
         const res = await response.json();
         applyHistoryData(res);
       } catch (err) {
-        historyList.innerHTML = '<div class="empty-state">Gagal terhubung ke Google Drive.</div>';
+        if (!silent && allHistoryItems.length === 0) {
+          historyList.innerHTML = '<div class="empty-state">Gagal terhubung ke Google Drive.</div>';
+        }
+        lastSyncText.textContent = 'Koneksi terputus...';
+      } finally {
+        isFetchingHistory = false;
+        refreshHistoryBtn.classList.remove('spinning');
       }
     }
 
+    function startLiveSync() {
+      stopLiveSync();
+      liveTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          loadHistory({ silent: true });
+        }
+      }, LIVE_POLL_INTERVAL_MS);
+    }
+
+    function stopLiveSync() {
+      if (liveTimer) {
+        clearInterval(liveTimer);
+        liveTimer = null;
+      }
+    }
+
+    // Langsung sinkron lagi saat pengguna kembali membuka tab ini
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        loadHistory({ silent: true });
+      }
+    });
+
     historySearch.addEventListener('input', () => renderHistory(historySearch.value));
-    refreshHistoryBtn.addEventListener('click', loadHistory);
+    refreshHistoryBtn.addEventListener('click', () => loadHistory({ silent: false }));
 
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
@@ -1204,7 +1305,8 @@
 
     viewHistoryBtn.addEventListener('click', () => switchTab('historyTab'));
 
-    loadHistory();
+    loadHistory({ silent: false });
+    startLiveSync();
   </script>
 </body>
 </html>
