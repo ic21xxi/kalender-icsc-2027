@@ -379,11 +379,24 @@
     }
     .history-list {
       display: flex; flex-direction: column; gap: 8px;
-      max-height: 380px; overflow-y: auto; padding-right: 2px;
+      max-height: 380px; overflow-y: auto; padding-right: 4px; padding-bottom: 4px;
     }
     .history-item {
       display: flex; align-items: center; gap: 11px; padding: 10px 12px;
       border-radius: 14px; background: #fff; border: 1.5px solid var(--ink);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+    .history-item.clickable {
+      cursor: pointer;
+    }
+    .history-item.clickable:hover {
+      background: var(--lilac);
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow-sm);
+    }
+    .history-item.clickable:active {
+      transform: translate(1px, 1px);
+      box-shadow: none;
     }
     .history-avatar {
       width: 38px; height: 38px; border-radius: 11px;
@@ -399,8 +412,114 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .history-time { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-weight: 500; }
+    .history-view-tag {
+      flex-shrink: 0;
+      font-size: 11px; font-weight: 800;
+      color: var(--ink);
+      background: var(--lime);
+      border: 1.5px solid var(--ink);
+      border-radius: 9px;
+      padding: 4px 9px;
+    }
     .empty-state { text-align: center; padding: 32px 12px; color: var(--muted); font-size: 13px; font-weight: 500; }
     .footer-note { text-align: center; margin-top: 18px; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+    /* Popup Modal Preview Foto */
+    .photo-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 31, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .photo-modal-overlay.show {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+    .photo-modal-card {
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 6px 6px 0px var(--ink);
+      width: 100%;
+      max-width: 400px;
+      padding: 14px;
+    }
+    .photo-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .photo-modal-title {
+      margin: 0;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+      word-break: break-word;
+    }
+    .photo-modal-close {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      border: 1.5px solid var(--ink);
+      background: var(--lime);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .photo-modal-close:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+    .photo-modal-body {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--ink);
+      border-radius: 14px;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 8px;
+    }
+    .photo-modal-body img {
+      max-width: 100%;
+      max-height: 65vh;
+      border-radius: 10px;
+      display: block;
+    }
+    .photo-modal-status {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: center;
+      padding: 24px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(43, 69, 255, 0.2);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
   </style>
 </head>
 <body>
@@ -562,6 +681,23 @@
     <div class="footer-note">Kalender ICSC 2027 • Powered by Google Drive</div>
   </div>
 
+  <!-- Popup Preview Foto -->
+  <div id="photoModal" class="photo-modal-overlay" aria-hidden="true">
+    <div class="photo-modal-card" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
+      <div class="photo-modal-header">
+        <p id="photoModalTitle" class="photo-modal-title">Preview Foto</p>
+        <button type="button" id="photoModalClose" class="photo-modal-close" aria-label="Tutup popup">✕</button>
+      </div>
+      <div class="photo-modal-body">
+        <div id="photoModalStatus" class="photo-modal-status">
+          <div class="modal-spinner"></div>
+          <span>Memuat foto...</span>
+        </div>
+        <img id="photoModalImg" src="" alt="Preview foto peserta" style="display:none;">
+      </div>
+    </div>
+  </div>
+
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbzW3dheBVSsrgSOxS0_YOi12qjDGHrnCvfSoWN6bDMiNGng3UHbnoKVW4hfDIB5EhMW/exec";
 
@@ -607,6 +743,14 @@
     const historySearch = document.getElementById('historySearch');
     const refreshHistoryBtn = document.getElementById('refreshHistoryBtn');
 
+    // Elemen Popup Modal
+    const photoModal = document.getElementById('photoModal');
+    const photoModalTitle = document.getElementById('photoModalTitle');
+    const photoModalClose = document.getElementById('photoModalClose');
+    const photoModalStatus = document.getElementById('photoModalStatus');
+    const photoModalImg = document.getElementById('photoModalImg');
+    const photoCache = {};
+
     let selectedFile = null;
     let loadedImageObj = null;
     let allHistoryItems = [];
@@ -619,6 +763,61 @@
     let isDragging = false;
     let startX = 0;
     let startY = 0;
+
+    function openPhotoModal(fileId, cleanTitle) {
+      photoModalTitle.textContent = cleanTitle;
+      photoModalImg.style.display = 'none';
+      photoModalImg.src = '';
+      photoModalStatus.innerHTML = '<div class="modal-spinner"></div><span>Memuat foto...</span>';
+      photoModalStatus.style.display = 'flex';
+      photoModal.classList.add('show');
+      photoModal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+
+      if (!fileId) {
+        photoModalStatus.innerHTML = '<span>ID foto belum tersedia. Pastikan Code.gs sudah diperbarui & di-deploy versi baru.</span>';
+        return;
+      }
+
+      if (photoCache[fileId]) {
+        photoModalImg.src = photoCache[fileId];
+        photoModalImg.style.display = 'block';
+        photoModalStatus.style.display = 'none';
+        return;
+      }
+
+      fetch(`${GAS_URL}?action=image&id=${encodeURIComponent(fileId)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.success && data.dataUrl) {
+            photoCache[fileId] = data.dataUrl;
+            photoModalImg.src = data.dataUrl;
+            photoModalImg.style.display = 'block';
+            photoModalStatus.style.display = 'none';
+          } else {
+            photoModalStatus.innerHTML = `<span>Gagal memuat foto: ${data.error || 'Tidak ditemukan'}</span>`;
+          }
+        })
+        .catch(() => {
+          photoModalStatus.innerHTML = '<span>Gagal terhubung untuk memuat foto.</span>';
+        });
+    }
+
+    function closePhotoModal() {
+      photoModal.classList.remove('show');
+      photoModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    photoModalClose.addEventListener('click', closePhotoModal);
+    photoModal.addEventListener('click', (e) => {
+      if (e.target === photoModal) closePhotoModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && photoModal.classList.contains('show')) {
+        closePhotoModal();
+      }
+    });
 
     function populateDays(maxDays = 31) {
       const currentVal = parseInt(tanggalSelect.value, 10);
@@ -874,7 +1073,16 @@
         const cleanName = item.name.replace(/\.[^/.]+$/, '');
         const participant = extractParticipantName(item.name);
         const el = document.createElement('div');
-        el.className = 'history-item';
+        el.className = 'history-item clickable';
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.addEventListener('click', () => openPhotoModal(item.id, cleanName));
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openPhotoModal(item.id, cleanName);
+          }
+        });
 
         const avatar = document.createElement('div');
         avatar.className = 'history-avatar';
@@ -891,10 +1099,15 @@
         timeDiv.className = 'history-time';
         timeDiv.textContent = item.dateStr;
 
+        const viewTag = document.createElement('div');
+        viewTag.className = 'history-view-tag';
+        viewTag.textContent = 'Lihat';
+
         info.appendChild(nameDiv);
         info.appendChild(timeDiv);
         el.appendChild(avatar);
         el.appendChild(info);
+        el.appendChild(viewTag);
         historyList.appendChild(el);
       });
     }
