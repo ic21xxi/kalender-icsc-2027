@@ -464,7 +464,7 @@
 
             <div class="filename-preview">
               <span class="tag">File:</span>
-              <span class="val" id="fileNamePreview">Nama - Tgl Bulan.jpg</span>
+              <span class="val" id="fileNamePreview">00 Bulan - Tgl - Nama.jpg</span>
             </div>
 
             <div class="polaroid-frame">
@@ -565,6 +565,12 @@
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbzW3dheBVSsrgSOxS0_YOi12qjDGHrnCvfSoWN6bDMiNGng3UHbnoKVW4hfDIB5EhMW/exec";
 
+    const MONTH_NUMBERS = {
+      'Januari': '01', 'Februari': '02', 'Maret': '03', 'April': '04',
+      'Mei': '05', 'Juni': '06', 'Juli': '07', 'Agustus': '08',
+      'September': '09', 'Oktober': '10', 'November': '11', 'Desember': '12'
+    };
+
     const namaInput = document.getElementById('nama');
     const dupNotice = document.getElementById('dupNotice');
     const monthPills = document.querySelectorAll('.month-pill');
@@ -631,7 +637,19 @@
       const n = namaInput.value.trim() || 'Nama';
       const t = tanggalSelect.value ? String(tanggalSelect.value).padStart(2, '0') : 'Tgl';
       const b = bulanInput.value || 'Bulan';
-      fileNamePreview.textContent = `${n} - ${t} ${b}.jpg`;
+      const kode = MONTH_NUMBERS[b] || '00';
+      fileNamePreview.textContent = `${kode} ${b} - ${t} - ${n}.jpg`;
+    }
+
+    function extractParticipantName(fileName) {
+      const clean = fileName.replace(/\.[^/.]+$/, '');
+      const parts = clean.split(' - ');
+      // Format baru: "01 Januari - 05 - Budi Santoso"
+      if (parts.length >= 3) {
+        return parts.slice(2).join(' - ').trim().toLowerCase();
+      }
+      // Fallback format lama: "Budi Santoso - 05 Januari"
+      return parts[0].trim().toLowerCase();
     }
 
     function checkDuplicateName() {
@@ -640,10 +658,7 @@
         dupNotice.style.display = 'none';
         return null;
       }
-      const match = allHistoryItems.find(item => {
-        const onlyName = item.name.split(' - ')[0].trim().toLowerCase();
-        return onlyName === raw;
-      });
+      const match = allHistoryItems.find(item => extractParticipantName(item.name) === raw);
       if (match) {
         dupNotice.innerHTML = `Nama ini sudah ada di Riwayat (<strong>${match.name.replace(/\.[^/.]+$/, '')}</strong>). Pastikan kamu tidak mengirim dobel ya.`;
         dupNotice.style.display = 'block';
@@ -857,12 +872,13 @@
       historyList.innerHTML = '';
       filtered.forEach(item => {
         const cleanName = item.name.replace(/\.[^/.]+$/, '');
+        const participant = extractParticipantName(item.name);
         const el = document.createElement('div');
         el.className = 'history-item';
 
         const avatar = document.createElement('div');
         avatar.className = 'history-avatar';
-        avatar.textContent = (cleanName.charAt(0) || 'F').toUpperCase();
+        avatar.textContent = (participant.charAt(0) || 'F').toUpperCase();
 
         const info = document.createElement('div');
         info.className = 'history-info';
@@ -873,7 +889,7 @@
 
         const timeDiv = document.createElement('div');
         timeDiv.className = 'history-time';
-        timeDiv.textContent = item.month ? `${item.month} • ${item.dateStr}` : item.dateStr;
+        timeDiv.textContent = item.dateStr;
 
         info.appendChild(nameDiv);
         info.appendChild(timeDiv);
@@ -923,7 +939,7 @@
 
       const dup = checkDuplicateName();
       if (dup) {
-        const lanjut = confirm(`Nama "${nama}" sudah pernah mengunggah foto sebelumnya.\nTetap kirim foto baru?`);
+        const lanjut = confirm(`Nama "${nama}" sudah pernah mengunggah foto sebelumnya.\nFoto lama akan otomatis dipindahkan ke arsip revisi. Tetap kirim foto baru?`);
         if (!lanjut) return;
       }
 
