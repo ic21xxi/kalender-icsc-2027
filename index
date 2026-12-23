@@ -432,7 +432,7 @@
 
   <script>
     // GANTI dengan Web App URL (/exec) dari Google Apps Script kamu:
-    const GAS_URL = "https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_KAMU/exec";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzW3dheBVSsrgSOxS0_YOi12qjDGHrnCvfSoWN6bDMiNGng3UHbnoKVW4hfDIB5EhMW/exec";
 
     const namaInput = document.getElementById('nama');
     const monthPills = document.querySelectorAll('.month-pill');
