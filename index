@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Upload Foto Kalender ICSC 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f3ed;
+      --surface: #ffffff;
+      --surface-warm: #faf8f4;
+      --navy: #0f2544;
+      --navy-hover: #17355f;
+      --navy-soft: #eef2f7;
+      --sand: #e7e0d4;
+      --sand-dark: #d5cbb9;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      padding: 20px 14px calc(28px + env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 15% 10%, rgba(231, 224, 212, 0.55), transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(15, 37, 68, 0.05), transparent 45%),
+        var(--bg);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      color: var(--text-main);
+    }
+
+    .app { width: 100%; max-width: 430px; }
+
+    /* Header & Logo */
+    .brand { text-align: center; margin-bottom: 18px; }
+    .logo-badge {
+      width: 62px; height: 62px; margin: 0 auto 10px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; border: 1.5px solid var(--navy);
+      background: var(--surface); box-shadow: 0 4px 12px rgba(15, 37, 68, 0.08);
+    }
+    .brand-tag {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 13px; font-weight: 700; letter-spacing: 0.08em;
+      color: var(--navy); text-transform: uppercase; margin-bottom: 4px;
+    }
+    .brand h1 {
+      margin: 0; font-family: 'Playfair Display', Georgia, serif;
+      font-size: 26px; font-weight: 700; color: var(--navy);
+    }
+    .brand p { margin: 5px 0 0; font-size: 13px; color: var(--text-muted); }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--sand);
+      border-radius: 22px;
+      padding: 18px 16px 20px;
+      box-shadow: 0 18px 36px -18px rgba(15, 37, 68, 0.16);
+    }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: var(--surface-warm); border: 1px solid var(--sand);
+      padding: 4px; border-radius: 13px; margin-bottom: 18px; gap: 4px;
+    }
+    .tab-btn {
+      border: none; background: transparent; padding: 10px 10px;
+      border-radius: 10px; font-size: 13.5px; font-weight: 600;
+      color: var(--text-muted); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active { background: var(--navy); color: #ffffff; }
+    .count-badge {
+      font-size: 11px; font-weight: 700; padding: 1px 7px;
+      border-radius: 999px; background: var(--sand); color: var(--navy);
+    }
+    .tab-btn.active .count-badge { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+    .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Inputs (font-size 16px agar iOS Safari tidak auto-zoom) */
+    .field { margin-bottom: 16px; }
+    label {
+      display: block; font-size: 13px; font-weight: 700;
+      color: var(--navy); margin-bottom: 7px;
+    }
+    .field-hint { font-weight: 400; color: var(--text-muted); font-size: 11.5px; }
+
+    input[type="text"], select {
+      width: 100%; padding: 12px 13px;
+      border: 1.5px solid var(--sand-dark); border-radius: 11px;
+      font-size: 16px; color: var(--text-main);
+      background: var(--surface-warm); outline: none;
+      transition: all 0.2s ease; appearance: none;
+    }
+    input[type="text"]:focus, select:focus {
+      background: #ffffff; border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(15, 37, 68, 0.08);
+    }
+
+    /* Grid Pill Bulan 3x4 (lega untuk ibu jari di HP) */
+    .month-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 8px; margin-bottom: 12px;
+    }
+    .month-pill {
+      border: 1.5px solid var(--sand-dark); background: var(--surface-warm);
+      color: #374151; border-radius: 999px; padding: 10px 6px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      transition: all 0.16s ease;
+    }
+    .month-pill.selected {
+      background: var(--navy); border-color: var(--navy); color: #ffffff;
+      box-shadow: 0 4px 10px -4px rgba(15, 37, 68, 0.45);
+    }
+    .month-pill.selected::before { content: "✓"; font-size: 11px; font-weight: 700; }
+
+    .select-wrap { position: relative; max-width: 180px; }
+    .select-wrap::after {
+      content: ""; position: absolute; right: 14px; top: 50%;
+      width: 7px; height: 7px; border-right: 2px solid var(--navy);
+      border-bottom: 2px solid var(--navy); transform: translateY(-65%) rotate(45deg);
+      pointer-events: none;
+    }
+
+    .filename-preview {
+      display: flex; align-items: center; gap: 7px;
+      padding: 9px 11px; margin: -2px 0 16px; border-radius: 10px;
+      background: var(--surface-warm); border: 1px solid var(--sand);
+      font-size: 11.5px; color: var(--navy);
+    }
+    .filename-preview .tag { font-weight: 700; flex-shrink: 0; color: var(--text-muted); }
+    .filename-preview .val {
+      font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Polaroid Frame + Dual Pickers (Galeri & Kamera) */
+    .polaroid-frame {
+      background: var(--surface); border: 1.5px solid var(--sand);
+      border-radius: 16px; padding: 10px 10px 14px;
+      box-shadow: 0 6px 16px -10px rgba(15, 37, 68, 0.14);
+    }
+    .upload-box {
+      border: 1.5px dashed var(--sand-dark); border-radius: 11px;
+      padding: 20px 12px; text-align: center; background: var(--surface-warm);
+    }
+    .upload-box.has-file {
+      padding: 0; border-style: solid; border-color: var(--sand);
+      overflow: hidden; background: #000;
+    }
+    .hidden-input { display: none; }
+    .upload-pill-tag {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: var(--sand); color: var(--navy);
+      font-size: 11px; font-weight: 700; margin-bottom: 8px;
+    }
+    .upload-title { font-size: 14px; font-weight: 700; color: var(--navy); }
+    .upload-sub { font-size: 11.5px; color: var(--text-muted); margin: 3px 0 14px; }
+
+    .picker-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .picker-btn {
+      padding: 11px 8px; border-radius: 10px;
+      border: 1.5px solid var(--navy); background: #fff; color: var(--navy);
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .picker-btn.solid { background: var(--navy); color: #fff; }
+
+    .preview-wrap { display: none; width: 100%; }
+    .preview-wrap img { width: 100%; height: 240px; object-fit: cover; display: block; }
+
+    .polaroid-caption {
+      display: none; margin-top: 10px; align-items: center;
+      justify-content: space-between; gap: 8px; font-size: 12px; padding: 0 2px;
+    }
+    .polaroid-caption .name {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-weight: 500; color: #374151;
+    }
+    .change-btn {
+      flex-shrink: 0; background: var(--navy-soft); border: 1px solid #cbd5e1;
+      color: var(--navy); font-size: 12px; font-weight: 700;
+      padding: 5px 10px; border-radius: 8px; cursor: pointer;
+    }
+
+    /* Submit Button */
+    .btn-navy {
+      width: 100%; margin-top: 16px; padding: 14px 16px; border: none;
+      border-radius: 13px; background: var(--navy); color: #fff;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .btn-navy:active:not(:disabled) { transform: scale(0.99); }
+    .btn-navy:disabled { opacity: 0.75; cursor: not-allowed; }
+    .btn-main-row { display: flex; align-items: center; gap: 8px; }
+    .btn-subtext { font-size: 10.5px; font-weight: 400; opacity: 0.78; }
+
+    .btn-outline {
+      width: 100%; padding: 12.5px 14px; border-radius: 12px;
+      border: 1.5px solid var(--sand-dark); background: #fff; color: var(--navy);
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+
+    .spinner {
+      width: 16px; height: 16px; border: 2.2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite; display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .alert-error {
+      display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      background: var(--danger-bg); color: var(--danger);
+      font-size: 13px; font-weight: 500; text-align: center;
+      border: 1px solid #fecaca;
+    }
+
+    /* Success */
+    .success-view { display: none; text-align: center; padding: 14px 0 4px; }
+    .success-icon {
+      width: 60px; height: 60px; margin: 0 auto 14px; border-radius: 50%;
+      background: var(--success-bg); color: var(--success);
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid #bbf7d0;
+    }
+    .success-view h2 {
+      margin: 0 0 6px; font-family: 'Playfair Display', Georgia, serif;
+      font-size: 21px; color: var(--navy);
+    }
+    .success-view p { margin: 0 0 14px; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+    .file-pill {
+      display: inline-block; background: var(--surface-warm); color: var(--navy);
+      border: 1px solid var(--sand); font-size: 12.5px; font-weight: 600;
+      padding: 8px 13px; border-radius: 10px; margin-bottom: 18px; word-break: break-word;
+    }
+    .success-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* History */
+    .history-toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .history-search { flex: 1; padding: 10px 12px !important; }
+    .icon-btn {
+      width: 44px; height: 44px; flex-shrink: 0; border-radius: 11px;
+      border: 1.5px solid var(--sand-dark); background: var(--surface-warm);
+      color: var(--navy); display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .history-list {
+      display: flex; flex-direction: column; gap: 8px;
+      max-height: 380px; overflow-y: auto; padding-right: 2px;
+    }
+    .history-item {
+      display: flex; align-items: center; gap: 11px;
+      padding: 10px 11px; border-radius: 12px;
+      background: var(--surface-warm); border: 1px solid var(--sand);
+    }
+    .history-avatar {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--navy); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; flex-shrink: 0;
+    }
+    .history-info { min-width: 0; flex: 1; }
+    .history-name {
+      font-size: 13px; font-weight: 600; color: var(--navy);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .history-time { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .empty-state { text-align: center; padding: 30px 12px; color: var(--text-muted); font-size: 13px; }
+    .footer-note { text-align: center; margin-top: 14px; font-size: 11.5px; color: #8c8273; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="brand">
+      <div class="logo-badge" title="ICSC 2027">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="8" width="24" height="22" rx="4" stroke="#0F2544" stroke-width="2"/>
+          <path d="M12 4.5V10M24 4.5V10" stroke="#0F2544" stroke-width="2" stroke-linecap="round"/>
+          <path d="M6 14H30" stroke="#0F2544" stroke-width="1.8"/>
+          <text x="18" y="25" text-anchor="middle" fill="#0F2544" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="8.5" font-weight="700">2027</text>
+        </svg>
+      </div>
+      <div class="brand-tag">ICSC 2027</div>
+      <h1>Kalender ICSC 2027</h1>
+      <p>Koleksi Foto & Tanggal Lahir untuk Kalender Bersama</p>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="uploadTab">Upload Foto</button>
+        <button type="button" class="tab-btn" data-tab="historyTab">
+          Riwayat <span class="count-badge" id="historyCount">0</span>
+        </button>
+      </div>
+
+      <div id="uploadTab" class="tab-panel active">
+        <div id="formView">
+          <form id="uploadForm" novalidate>
+            <div class="field">
+              <label for="nama">Nama Lengkap</label>
+              <input type="text" id="nama" placeholder="Masukkan nama lengkap..." autocomplete="name" required>
+            </div>
+
+            <div class="field">
+              <label>Bulan & Tanggal Lahir <span class="field-hint">(ketuk bulan)</span></label>
+              <div class="month-grid" id="monthGrid">
+                <button type="button" class="month-pill" data-month="Januari" data-days="31">Jan</button>
+                <button type="button" class="month-pill" data-month="Februari" data-days="29">Feb</button>
+                <button type="button" class="month-pill" data-month="Maret" data-days="31">Mar</button>
+                <button type="button" class="month-pill" data-month="April" data-days="30">Apr</button>
+                <button type="button" class="month-pill" data-month="Mei" data-days="31">Mei</button>
+                <button type="button" class="month-pill" data-month="Juni" data-days="30">Jun</button>
+                <button type="button" class="month-pill" data-month="Juli" data-days="31">Jul</button>
+                <button type="button" class="month-pill" data-month="Agustus" data-days="31">Agt</button>
+                <button type="button" class="month-pill" data-month="September" data-days="30">Sep</button>
+                <button type="button" class="month-pill" data-month="Oktober" data-days="31">Okt</button>
+                <button type="button" class="month-pill" data-month="November" data-days="30">Nov</button>
+                <button type="button" class="month-pill" data-month="Desember" data-days="31">Des</button>
+              </div>
+              <input type="hidden" id="bulan">
+
+              <div class="select-wrap">
+                <select id="tanggal" required>
+                  <option value="" disabled selected>Pilih Tanggal</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="filename-preview">
+              <span class="tag">Nama file:</span>
+              <span class="val" id="fileNamePreview">Nama - Tgl Bulan.jpg</span>
+            </div>
+
+            <div class="polaroid-frame">
+              <div class="upload-box" id="uploadBox">
+                <input type="file" id="fotoGallery" class="hidden-input" accept="image/*">
+                <input type="file" id="fotoCamera" class="hidden-input" accept="image/*" capture="user">
+
+                <div id="uploadPlaceholder">
+                  <div class="upload-pill-tag">Foto Kalender</div>
+                  <div class="upload-title">Pilih Foto Terbaikmu</div>
+                  <div class="upload-sub">Otomatis dikompres ke JPG agar cepat diunggah</div>
+                  <div class="picker-row">
+                    <button type="button" class="picker-btn" id="galleryBtn">Galeri</button>
+                    <button type="button" class="picker-btn solid" id="cameraBtn">Kamera</button>
+                  </div>
+                </div>
+
+                <div class="preview-wrap" id="previewWrap">
+                  <img id="previewImg" alt="Preview foto">
+                </div>
+              </div>
+
+              <div class="polaroid-caption" id="polaroidCaption">
+                <span class="name" id="previewName"></span>
+                <button type="button" class="change-btn" id="changeBtn">Ganti</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-navy" id="submitBtn">
+              <span class="btn-main-row">
+                <span class="spinner" id="spinner"></span>
+                <span id="btnText">Kirim Foto</span>
+              </span>
+              <span class="btn-subtext">Otomatis masuk ke folder Foto Kalender ICSC 2027</span>
+            </button>
+
+            <div id="errorBox" class="alert-error"></div>
+          </form>
+        </div>
+
+        <div id="successView" class="success-view">
+          <div class="success-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <h2>Foto Berhasil Tersimpan</h2>
+          <p>Fotomu sudah masuk ke folder <strong>Foto Kalender ICSC 2027</strong> dengan nama:</p>
+          <div class="file-pill" id="savedFileName"></div>
+          <div class="success-actions">
+            <button type="button" class="btn-outline" id="uploadAgainBtn">Upload Lagi</button>
+            <button type="button" class="btn-navy" style="margin-top:0; padding:12px 14px;" id="viewHistoryBtn">
+              <span class="btn-main-row">Lihat Riwayat</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="historyTab" class="tab-panel">
+        <div class="history-toolbar">
+          <input type="text" id="historySearch" class="history-search" placeholder="Cari nama peserta...">
+          <button type="button" class="icon-btn" id="refreshHistoryBtn" title="Muat ulang">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <polyline points="21 3 21 9 15 9"/>
+            </svg>
+          </button>
+        </div>
+        <div id="historyList" class="history-list">
+          <div class="empty-state">Memuat riwayat upload...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">Foto Kalender ICSC 2027 • Tersimpan di Google Drive</div>
+  </div>
+
+  <script>
+    // GANTI dengan Web App URL (/exec) dari Google Apps Script kamu:
+    const GAS_URL = "https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_KAMU/exec";
+
+    const namaInput = document.getElementById('nama');
+    const monthPills = document.querySelectorAll('.month-pill');
+    const bulanInput = document.getElementById('bulan');
+    const tanggalSelect = document.getElementById('tanggal');
+    const fileNamePreview = document.getElementById('fileNamePreview');
+    const fotoGallery = document.getElementById('fotoGallery');
+    const fotoCamera = document.getElementById('fotoCamera');
+    const galleryBtn = document.getElementById('galleryBtn');
+    const cameraBtn = document.getElementById('cameraBtn');
+    const uploadBox = document.getElementById('uploadBox');
+    const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+    const previewWrap = document.getElementById('previewWrap');
+    const polaroidCaption = document.getElementById('polaroidCaption');
+    const previewImg = document.getElementById('previewImg');
+    const previewName = document.getElementById('previewName');
+    const changeBtn = document.getElementById('changeBtn');
+    const form = document.getElementById('uploadForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btnText');
+    const errorBox = document.getElementById('errorBox');
+    const formView = document.getElementById('formView');
+    const successView = document.getElementById('successView');
+    const savedFileName = document.getElementById('savedFileName');
+    const uploadAgainBtn = document.getElementById('uploadAgainBtn');
+    const viewHistoryBtn = document.getElementById('viewHistoryBtn');
+    const historyCount = document.getElementById('historyCount');
+    const historyList = document.getElementById('historyList');
+    const historySearch = document.getElementById('historySearch');
+    const refreshHistoryBtn = document.getElementById('refreshHistoryBtn');
+
+    let selectedFile = null;
+    let allHistoryItems = [];
+
+    function populateDays(maxDays = 31) {
+      const currentVal = parseInt(tanggalSelect.value, 10);
+      tanggalSelect.innerHTML = '<option value="" disabled selected>Pilih Tanggal</option>';
+      for (let i = 1; i <= maxDays; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = i;
+        if (i === currentVal && i <= maxDays) opt.selected = true;
+        tanggalSelect.appendChild(opt);
+      }
+      updateFilenamePreview();
+    }
+
+    function updateFilenamePreview() {
+      const n = namaInput.value.trim() || 'Nama';
+      const t = tanggalSelect.value ? String(tanggalSelect.value).padStart(2, '0') : 'Tgl';
+      const b = bulanInput.value || 'Bulan';
+      fileNamePreview.textContent = `${n} - ${t} ${b}.jpg`;
+    }
+
+    monthPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        monthPills.forEach(p => p.classList.remove('selected'));
+        pill.classList.add('selected');
+        bulanInput.value = pill.dataset.month;
+        populateDays(parseInt(pill.dataset.days, 10));
+        clearError();
+      });
+    });
+
+    populateDays(31);
+    namaInput.addEventListener('input', updateFilenamePreview);
+    tanggalSelect.addEventListener('change', updateFilenamePreview);
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === tabId);
+      });
+    }
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    galleryBtn.addEventListener('click', () => fotoGallery.click());
+    cameraBtn.addEventListener('click', () => fotoCamera.click());
+    changeBtn.addEventListener('click', resetUploadBox);
+
+    function handleFilePicked(file) {
+      clearError();
+      if (!file) return;
+      selectedFile = file;
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+      previewName.textContent = `${file.name} (${sizeMB} MB)`;
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        previewImg.src = e.target.result;
+        uploadPlaceholder.style.display = 'none';
+        previewWrap.style.display = 'block';
+        polaroidCaption.style.display = 'flex';
+        uploadBox.classList.add('has-file');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    fotoGallery.addEventListener('change', function () { handleFilePicked(this.files[0]); });
+    fotoCamera.addEventListener('change', function () { handleFilePicked(this.files[0]); });
+
+    function showError(msg) { errorBox.textContent = msg; errorBox.style.display = 'block'; }
+    function clearError() { errorBox.style.display = 'none'; errorBox.textContent = ''; }
+    function resetUploadBox() {
+      selectedFile = null;
+      fotoGallery.value = '';
+      fotoCamera.value = '';
+      previewWrap.style.display = 'none';
+      polaroidCaption.style.display = 'none';
+      uploadPlaceholder.style.display = 'block';
+      uploadBox.classList.remove('has-file');
+    }
+
+    function setLoading(isLoading, text = 'Kirim Foto') {
+      submitBtn.disabled = isLoading;
+      spinner.style.display = isLoading ? 'inline-block' : 'none';
+      btnText.textContent = text;
+    }
+
+    // Kompres foto ke JPEG (sisi terpanjang maks 1800px)
+    function compressImageToJpeg(file, maxSide = 1800, quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Gagal membaca file foto.'));
+        reader.onload = e => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Format gambar tidak didukung browser ini.'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > height && width > maxSide) {
+              height = Math.round((height * maxSide) / width);
+              width = maxSide;
+            } else if (height >= width && height > maxSide) {
+              width = Math.round((width * maxSide) / height);
+              height = maxSide;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // History
+    function renderHistory(filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      const filtered = allHistoryItems.filter(item => item.name.toLowerCase().includes(q));
+      if (filtered.length === 0) {
+        historyList.innerHTML = `<div class="empty-state">${q ? 'Tidak ada hasil yang cocok.' : 'Belum ada foto yang diunggah.'}</div>`;
+        return;
+      }
+      historyList.innerHTML = '';
+      filtered.forEach(item => {
+        const cleanName = item.name.replace(/\.[^/.]+$/, '');
+        const el = document.createElement('div');
+        el.className = 'history-item';
+
+        const avatar = document.createElement('div');
+        avatar.className = 'history-avatar';
+        avatar.textContent = (cleanName.charAt(0) || 'F').toUpperCase();
+
+        const info = document.createElement('div');
+        info.className = 'history-info';
+
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'history-name';
+        nameDiv.textContent = cleanName;
+
+        const timeDiv = document.createElement('div');
+        timeDiv.className = 'history-time';
+        timeDiv.textContent = item.dateStr;
+
+        info.appendChild(nameDiv);
+        info.appendChild(timeDiv);
+        el.appendChild(avatar);
+        el.appendChild(info);
+        historyList.appendChild(el);
+      });
+    }
+
+    function applyHistoryData(res) {
+      if (res && res.success) {
+        historyCount.textContent = res.total;
+        allHistoryItems = res.items || [];
+        renderHistory(historySearch.value);
+      } else {
+        historyList.innerHTML = '<div class="empty-state">Gagal memuat riwayat.</div>';
+      }
+    }
+
+    async function loadHistory() {
+      historyList.innerHTML = '<div class="empty-state">Memuat riwayat upload...</div>';
+      try {
+        const response = await fetch(GAS_URL);
+        const res = await response.json();
+        applyHistoryData(res);
+      } catch (err) {
+        historyList.innerHTML = '<div class="empty-state">Gagal terhubung ke Google Drive.</div>';
+      }
+    }
+
+    historySearch.addEventListener('input', () => renderHistory(historySearch.value));
+    refreshHistoryBtn.addEventListener('click', loadHistory);
+
+    // Submit
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      clearError();
+
+      const nama = namaInput.value.trim();
+      const bulan = bulanInput.value;
+      const tanggal = tanggalSelect.value;
+
+      if (!nama) return showError('Mohon isi Nama Lengkap terlebih dahulu.');
+      if (!bulan) return showError('Mohon ketuk salah satu Bulan Lahir.');
+      if (!tanggal) return showError('Mohon pilih Tanggal Lahir.');
+      if (!selectedFile) return showError('Mohon pilih foto dari Galeri atau Kamera.');
+
+      try {
+        setLoading(true, 'Menyiapkan foto...');
+        const compressedBase64 = await compressImageToJpeg(selectedFile);
+
+        setLoading(true, 'Mengunggah ke Drive...');
+        const response = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            nama: nama,
+            tanggal: tanggal,
+            bulanLahir: bulan,
+            fileName: 'photo.jpg',
+            base64: compressedBase64
+          })
+        });
+
+        const res = await response.json();
+        setLoading(false);
+
+        if (res.success) {
+          savedFileName.textContent = res.fileName;
+          formView.style.display = 'none';
+          successView.style.display = 'block';
+          if (res.history) applyHistoryData(res.history);
+        } else {
+          showError('Gagal mengunggah: ' + (res.error || 'Unknown error'));
+        }
+      } catch (err) {
+        setLoading(false);
+        showError('Terjadi kesalahan: ' + err.message);
+      }
+    });
+
+    uploadAgainBtn.addEventListener('click', function () {
+      form.reset();
+      monthPills.forEach(p => p.classList.remove('selected'));
+      bulanInput.value = '';
+      populateDays(31);
+      resetUploadBox();
+      clearError();
+      successView.style.display = 'none';
+      formView.style.display = 'block';
+    });
+
+    viewHistoryBtn.addEventListener('click', () => switchTab('historyTab'));
+
+    loadHistory();
+  </script>
+</body>
+</html>
